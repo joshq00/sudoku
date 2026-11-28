@@ -4,11 +4,11 @@ const { test, expect } = require('@playwright/test');
 const { load, fresh, topOf, openMenu } = require('./helpers');
 
 test.describe('layout', () => {
-  test('header is a single row: difficulty, timer + pause, gear, hint; no title or status bar', async ({
+  test('header controls are a single row (difficulty, timer + pause, gear, hint) under the title, with no status bar', async ({
     page,
   }) => {
     await load(page);
-    await expect(page.locator('h1')).toHaveCount(0);
+    await expect(page.locator('h1')).toHaveText('Sudoku'); // title sits above the header row
     await expect(page.locator('#dl')).toHaveCount(0);
     // Compare vertical centres: controls differ in height but must share one row.
     const centres = await page.evaluate(() =>
