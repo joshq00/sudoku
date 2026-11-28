@@ -6,6 +6,7 @@
  * (`sel`, `noteMode`, `paused`, `HX` = current hint).
  */
 let S = {},
+  tappedCell = -1, // square last selected by tapping (see the cell tap handler)
   diff = 'medium',
   sel = -1,
   noteMode = false,
@@ -27,7 +28,11 @@ for (let i = 0; i < 81; i++) {
   d.className = 'c';
   d.onclick = () => {
     if (!S.vals) return;
-    sel = i;
+    // Tapping the already-selected square again flips notes mode, like the Notes button.
+    // (Only a square you selected by tapping counts: the one picked automatically at the
+    // start of a game, or by the arrow keys, needs one tap first.)
+    if (i === sel && i === tappedCell && !paused && !S.done) noteMode = !noteMode;
+    sel = tappedCell = i;
     hintI = -1;
     render();
   };
@@ -134,6 +139,7 @@ function resumeGame(onlySeed) {
 /** Shared by start() and resumeGame(): resets the UI around the current `S` and runs the timer. */
 function begin(firstSel) {
   sel = firstSel;
+  tappedCell = -1;
   hintI = -1;
   paused = false;
   board.classList.remove('pause');

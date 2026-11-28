@@ -206,3 +206,23 @@ test('solving the grid shows the win screen', async ({ page }) => {
   });
   await expect(page.locator('#ov')).toHaveClass(/show/);
 });
+
+test('tapping the selected square again toggles notes mode, like the Notes button', async ({
+  page,
+}) => {
+  await load(page);
+  await fresh(page, 'easy');
+  const i = await firstEmpty(page);
+  const j = await page.evaluate((i) => S.vals.findIndex((v, k) => !v && k !== i), i);
+  await cell(page, i).click(); // first tap selects, mode unchanged
+  await expect(page.locator('#note')).not.toHaveClass(/on/);
+  await cell(page, i).click(); // second tap in the same square
+  await expect(page.locator('#note')).toHaveClass(/on/);
+  await cell(page, i).click(); // and again turns it off
+  await expect(page.locator('#note')).not.toHaveClass(/on/);
+  await cell(page, i).click();
+  await cell(page, j).click(); // a different square only selects
+  await expect(page.locator('#note')).toHaveClass(/on/);
+  await cell(page, i).click();
+  await expect(page.locator('#note')).toHaveClass(/on/);
+});

@@ -31,6 +31,7 @@ document.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowLeft') c = (c + 8) % 9;
     if (e.key === 'ArrowRight') c = (c + 1) % 9;
     sel = r * 9 + c;
+    tappedCell = -1;
     hintI = -1;
     render();
   }
