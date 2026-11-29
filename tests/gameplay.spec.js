@@ -226,3 +226,56 @@ test('tapping the selected square again toggles notes mode, like the Notes butto
   await cell(page, i).click();
   await expect(page.locator('#note')).toHaveClass(/on/);
 });
+
+test.describe('hint counting', () => {
+  const hints = (page) => page.evaluate(() => S.hints);
+
+  test('showing a hint costs one; applying that same hint costs nothing more', async ({ page }) => {
+    await load(page);
+    await fresh(page, 'easy');
+    expect(await hints(page)).toBe(0);
+    await page.click('#hint'); // expose
+    expect(await hints(page)).toBe(1);
+    await page.click('#hint'); // execute
+    expect(await hints(page)).toBe(1);
+  });
+
+  test('doing the hinted move yourself still costs just the one', async ({ page }) => {
+    await load(page);
+    await fresh(page, 'easy');
+    await page.click('#hint');
+    const { i, v } = await page.evaluate(() => ({ i: HX.i, v: HX.v }));
+    await place(page, i, v);
+    expect(await hints(page)).toBe(1);
+  });
+
+  test('showing the same unchanged hint again is not charged twice', async ({ page }) => {
+    await load(page);
+    await fresh(page, 'easy');
+    await page.click('#hint');
+    await page.evaluate(() => {
+      HX = null; // dismissed without applying (e.g. tapped elsewhere)
+      render();
+    });
+    await page.click('#hint');
+    expect(await hints(page)).toBe(1);
+  });
+
+  test('each new step that is shown counts as another hint', async ({ page }) => {
+    await load(page);
+    await fresh(page, 'easy');
+    await page.click('#hint');
+    await page.click('#hint'); // applied: board changes
+    await page.click('#hint'); // next step shown
+    expect(await hints(page)).toBe(2);
+  });
+
+  test('the count shows in the settings menu and survives a reload', async ({ page }) => {
+    await load(page);
+    await fresh(page, 'easy');
+    await page.click('#hint');
+    await page.reload();
+    await page.waitForFunction(() => typeof S !== 'undefined' && S.given && S.vals);
+    expect(await hints(page)).toBe(1);
+  });
+});

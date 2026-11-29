@@ -241,8 +241,7 @@ $('#hint').onclick = () => {
   if (HX) {
     const h = HX;
     snap();
-    S.hints++;
-    HX = null;
+    HX = null; // (the hint was already counted when it was shown)
     if (h.elims) {
       for (const [i, m, f] of h.elims) {
         S.elim[i] |= f || m;
@@ -269,6 +268,7 @@ $('#hint').onclick = () => {
   syncPend();
   const h = findHint();
   HX = h;
+  countHint(h);
   PEND = { s: S, l: h.elims ? h.elims.slice() : [] };
   if (h.i >= 0) sel = h.i;
   msg(
@@ -276,3 +276,15 @@ $('#hint').onclick = () => {
   );
   render();
 };
+
+/**
+ * A hint costs one, counted when it is shown. Applying that same hint (or doing the move
+ * yourself) costs nothing more, and asking again for the same unchanged step is not
+ * charged twice.
+ */
+function countHint(h) {
+  const key = JSON.stringify([h.name, h.i, h.v, h.elims]) + S.vals.join('') + S.notes.join('');
+  if (S.hintKey === key) return;
+  S.hintKey = key;
+  S.hints++;
+}
